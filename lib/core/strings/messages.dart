@@ -130,6 +130,15 @@ const String AUTH_FIELD_NAME = "Nom complet";
 const String AUTH_FIELD_EMAIL = "Adresse e-mail";
 const String AUTH_FIELD_PASSWORD = "Mot de passe";
 const String AUTH_FIELD_PHONE = "Numéro de téléphone";
+const String AUTH_AVATAR_LABEL = "Photo de profil";
+const String AUTH_AVATAR_ADD = "Ajouter une photo";
+const String AUTH_AVATAR_CHANGE = "Changer la photo";
+const String AUTH_AVATAR_REQUIRED_MESSAGE =
+    "Ajoutez une photo de profil pour continuer.";
+const String AUTH_AVATAR_INVALID_MESSAGE =
+    "Cette photo est invalide ou trop volumineuse. Choisissez-en une autre.";
+const String AUTH_AVATAR_PICK_FAILURE_MESSAGE =
+    "Impossible de charger cette photo. Veuillez réessayer.";
 const String AUTH_LOGIN_BUTTON = "Se connecter";
 const String AUTH_REGISTER_BUTTON = "Créer mon compte";
 const String AUTH_LOGOUT_BUTTON = "Se déconnecter";
@@ -200,6 +209,3 @@ const String PROFILE_GUEST_SUBTITLE =
 const String PROFILE_GUEST_FEATURE_FAVORITES = "Sauvegarder vos favoris sur le cloud";
 const String PROFILE_GUEST_FEATURE_POST = "Publier et gérer vos annonces de location";
 const String PROFILE_GUEST_FEATURE_REVIEWS = "Laisser des avis et noter les logements";
-
-
-

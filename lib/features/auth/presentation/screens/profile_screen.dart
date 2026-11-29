@@ -445,6 +445,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final userEmail = (user.email != null && user.email!.isNotEmpty) ? user.email! : '';
     final userRole = user.role.isNotEmpty ? user.role : AUTH_ROLE_TENANT;
     final userPhone = (user.phone != null && user.phone!.isNotEmpty) ? user.phone! : AUTH_NO_PHONE;
+    final avatarImageProvider = ImageEncodingHelper.getAvatarImageProvider(
+      user.profilURL,
+    );
     final membershipText = user.createdAt != null
         ? '$AUTH_MEMBER_SINCE ${user.createdAt!.year}'
         : AUTH_MEMBERSHIP_DATE;
@@ -466,8 +469,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     CircleAvatar(
                       radius: 44.0,
                       backgroundColor: theme.colorScheme.primaryContainer,
-                      backgroundImage: ImageEncodingHelper.getAvatarImageProvider(user.profilURL),
-                      onBackgroundImageError: (_, _) {},
+                      backgroundImage: avatarImageProvider,
+                      onBackgroundImageError: avatarImageProvider != null
+                          ? (_, _) {}
+                          : null,
                       child: (user.profilURL == null || user.profilURL!.isEmpty)
                           ? Text(
                               userName.isNotEmpty ? userName.substring(0, 1).toUpperCase() : 'U',
