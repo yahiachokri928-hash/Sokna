@@ -25,24 +25,35 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const SoknaLogo(isCompact: true),
-        actions: const [
-          ToolbarActionThemeWidget(),
-          SizedBox(width: 8.0),
-        ],
+        actions: const [ToolbarActionThemeWidget(), SizedBox(width: 8.0)],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final result = await context.push(AppRoutes.postListing);
-          if (result != null && context.mounted) {
-            context.read<ListingsBloc>().add(const GetListingsEvent(refresh: true));
-          }
+      floatingActionButton: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, authState) {
+          final canPublish =
+              authState is AuthenticatedState &&
+              (authState.user.role == AUTH_ROLE_OWNER ||
+                  authState.user.role == AUTH_ROLE_LANDLORD);
+          if (!canPublish) return const SizedBox.shrink();
+
+          return FloatingActionButton.extended(
+            onPressed: () async {
+              final result = await context.push(AppRoutes.postListing);
+              if (result != null && context.mounted) {
+                context.read<ListingsBloc>().add(
+                  const GetListingsEvent(refresh: true),
+                );
+              }
+            },
+            icon: const Icon(Icons.add_home_rounded),
+            label: const Text(NAV_POST),
+          );
         },
-        icon: const Icon(Icons.add_home_rounded),
-        label: const Text(NAV_POST),
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          context.read<ListingsBloc>().add(const GetListingsEvent(refresh: true));
+          context.read<ListingsBloc>().add(
+            const GetListingsEvent(refresh: true),
+          );
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -59,12 +70,16 @@ class HomeScreen extends StatelessWidget {
                       builder: (context, authState) {
                         if (authState is AuthenticatedState) {
                           final user = authState.user;
-                          final displayName = (user.name != null && user.name!.trim().isNotEmpty)
+                          final displayName =
+                              (user.name != null &&
+                                  user.name!.trim().isNotEmpty)
                               ? user.name!.trim()
                               : (user.email != null && user.email!.isNotEmpty
-                                  ? user.email!.split('@').first
-                                  : 'Utilisateur');
-                          final role = user.role.isNotEmpty ? user.role : AUTH_ROLE_TENANT;
+                                    ? user.email!.split('@').first
+                                    : 'Utilisateur');
+                          final role = user.role.isNotEmpty
+                              ? user.role
+                              : AUTH_ROLE_TENANT;
 
                           return Row(
                             children: [
@@ -81,7 +96,10 @@ class HomeScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: 8.0),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10.0,
+                                  vertical: 4.0,
+                                ),
                                 decoration: BoxDecoration(
                                   color: theme.colorScheme.primaryContainer,
                                   borderRadius: BorderRadius.circular(20.0),
@@ -90,7 +108,8 @@ class HomeScreen extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(
-                                      role == AUTH_ROLE_OWNER || role == AUTH_ROLE_LANDLORD
+                                      role == AUTH_ROLE_OWNER ||
+                                              role == AUTH_ROLE_LANDLORD
                                           ? Icons.home_work_rounded
                                           : Icons.person_rounded,
                                       size: 14.0,
@@ -99,10 +118,11 @@ class HomeScreen extends StatelessWidget {
                                     const SizedBox(width: 4.0),
                                     Text(
                                       role,
-                                      style: theme.textTheme.labelSmall?.copyWith(
-                                        color: theme.colorScheme.primary,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: theme.colorScheme.primary,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -140,17 +160,26 @@ class HomeScreen extends StatelessWidget {
 
               // Search Trigger Bar
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
                 child: InkWell(
                   onTap: () => context.go(AppRoutes.search),
                   borderRadius: BorderRadius.circular(16.0),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 14.0,
+                    ),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                      color: theme.colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(16.0),
                       border: Border.all(
-                        color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
+                        color: theme.colorScheme.outlineVariant.withValues(
+                          alpha: 0.4,
+                        ),
                       ),
                     ),
                     child: Row(
@@ -183,7 +212,10 @@ class HomeScreen extends StatelessWidget {
 
               // Categories Header & Filter Bar
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
                 child: Text(
                   HOME_SECTION_CATEGORIES,
                   style: theme.textTheme.titleMedium?.copyWith(
@@ -201,13 +233,19 @@ class HomeScreen extends StatelessWidget {
                     selectedCategory: selectedCategory,
                     onSelected: (category) {
                       context.read<ListingsBloc>().add(
-                            FilterListingsEvent(
-                              query: state is ListingsLoaded ? state.searchQuery : '',
-                              selectedCategory: category,
-                              maxPrice: state is ListingsLoaded ? state.maxPrice : null,
-                              minRooms: state is ListingsLoaded ? state.minRooms : null,
-                            ),
-                          );
+                        FilterListingsEvent(
+                          query: state is ListingsLoaded
+                              ? state.searchQuery
+                              : '',
+                          selectedCategory: category,
+                          maxPrice: state is ListingsLoaded
+                              ? state.maxPrice
+                              : null,
+                          minRooms: state is ListingsLoaded
+                              ? state.minRooms
+                              : null,
+                        ),
+                      );
                     },
                   );
                 },
@@ -217,7 +255,10 @@ class HomeScreen extends StatelessWidget {
 
               // Recommended Listings Header
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -274,9 +315,9 @@ class HomeScreen extends StatelessWidget {
                             const SizedBox(height: 16.0),
                             ElevatedButton.icon(
                               onPressed: () {
-                                context
-                                    .read<ListingsBloc>()
-                                    .add(const GetListingsEvent(refresh: true));
+                                context.read<ListingsBloc>().add(
+                                  const GetListingsEvent(refresh: true),
+                                );
                               },
                               icon: const Icon(Icons.refresh_rounded),
                               label: const Text(ACTION_RETRY),
@@ -296,11 +337,11 @@ class HomeScreen extends StatelessWidget {
                         child: CustomEmptyState(
                           onReset: () {
                             context.read<ListingsBloc>().add(
-                                  const FilterListingsEvent(
-                                    query: '',
-                                    selectedCategory: CATEGORY_ALL,
-                                  ),
-                                );
+                              const FilterListingsEvent(
+                                query: '',
+                                selectedCategory: CATEGORY_ALL,
+                              ),
+                            );
                           },
                         ),
                       );
@@ -311,12 +352,19 @@ class HomeScreen extends StatelessWidget {
                         return ListView.separated(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 80.0),
+                          padding: const EdgeInsets.fromLTRB(
+                            16.0,
+                            0.0,
+                            16.0,
+                            80.0,
+                          ),
                           itemCount: listings.length,
-                          separatorBuilder: (context, index) => const SizedBox(height: 16.0),
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 16.0),
                           itemBuilder: (context, index) {
                             final listing = listings[index];
-                            final isFav = savedState is SavedListingsLoaded &&
+                            final isFav =
+                                savedState is SavedListingsLoaded &&
                                 savedState.isFavorite(listing.id);
 
                             return ListingCard(
@@ -329,9 +377,9 @@ class HomeScreen extends StatelessWidget {
                                 );
                               },
                               onFavoriteToggle: () {
-                                context
-                                    .read<SavedListingsBloc>()
-                                    .add(ToggleSavedListingEvent(listing.id));
+                                context.read<SavedListingsBloc>().add(
+                                  ToggleSavedListingEvent(listing.id),
+                                );
                                 SnackBarMessage.showSuccessSnackBar(
                                   context: context,
                                   message: isFav

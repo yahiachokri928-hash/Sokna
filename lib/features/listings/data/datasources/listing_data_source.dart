@@ -7,6 +7,7 @@ import '../../../../core/exceptions/exceptions.dart';
 import '../../../../core/firebase/auth_service.dart';
 import '../../../../core/firebase/firestore_service.dart';
 import '../../../../core/strings/failures.dart';
+import '../../../../core/strings/messages.dart';
 import '../models/listing_model.dart';
 import '../models/review_model.dart';
 
@@ -57,8 +58,10 @@ class ListingDataSourceImpl implements ListingDataSource {
           final jsonList = cloudListings
               .map((listing) => jsonEncode(listing.toJson()))
               .toList();
-          await sharedPreferences!
-              .setStringList(cachedCloudListingsKey, jsonList);
+          await sharedPreferences!.setStringList(
+            cachedCloudListingsKey,
+            jsonList,
+          );
         }
       } catch (_) {
         // Fallback to local cache when offline or if query fails (ENF3)
@@ -90,13 +93,16 @@ class ListingDataSourceImpl implements ListingDataSource {
   List<ListingModel> _loadFromCache() {
     if (sharedPreferences == null) return [];
     try {
-      final cachedList =
-          sharedPreferences!.getStringList(cachedCloudListingsKey);
+      final cachedList = sharedPreferences!.getStringList(
+        cachedCloudListingsKey,
+      );
       if (cachedList == null || cachedList.isEmpty) return [];
 
       return cachedList
-          .map((item) =>
-              ListingModel.fromJson(jsonDecode(item) as Map<String, dynamic>))
+          .map(
+            (item) =>
+                ListingModel.fromJson(jsonDecode(item) as Map<String, dynamic>),
+          )
           .toList();
     } catch (_) {
       return [];
@@ -127,20 +133,28 @@ class ListingDataSourceImpl implements ListingDataSource {
 
     String? phone = listing.ownerPhone;
     String? avatarUrl = listing.ownerAvatarUrl;
+    bool canPublish = false;
 
     // Attach ownerPhone and ownerAvatarUrl from users/{uid} profile if available
     if (firestoreService != null) {
       try {
-        final userDoc =
-            await firestoreService!.usersCollection.doc(user.uid).get();
+        final userDoc = await firestoreService!.usersCollection
+            .doc(user.uid)
+            .get();
         if (userDoc.exists && userDoc.data() != null) {
           final data = userDoc.data()!;
+          final role = data['role'] as String?;
+          canPublish = role == AUTH_ROLE_OWNER || role == AUTH_ROLE_LANDLORD;
           phone ??= data['phone'] as String?;
           avatarUrl ??= data['profilURL'] as String?;
         }
       } catch (_) {
         // Fallback to Auth properties
       }
+    }
+
+    if (!canPublish) {
+      throw const AuthException('PUBLISH_OWNER_ONLY');
     }
 
     phone ??= user.phoneNumber;
@@ -216,7 +230,9 @@ class ListingDataSourceImpl implements ListingDataSource {
       throw AuthException(AUTH_REQUIRED_FAILURE_MESSAGE);
     }
 
-    final listingRef = firestoreService!.listingsCollection.doc(review.listingId);
+    final listingRef = firestoreService!.listingsCollection.doc(
+      review.listingId,
+    );
     final reviewRef = listingRef.collection('reviews').doc(user.uid);
 
     await reviewRef.set(review.toFirestore(), SetOptions(merge: true));
@@ -231,10 +247,7 @@ class ListingDataSourceImpl implements ListingDataSource {
         total += r;
       }
       final double average = double.parse((total / count).toStringAsFixed(1));
-      await listingRef.update({
-        'rating': average,
-        'reviewCount': count,
-      });
+      await listingRef.update({'rating': average, 'reviewCount': count});
     }
   }
 }

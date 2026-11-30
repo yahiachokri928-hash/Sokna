@@ -19,9 +19,7 @@ class PostListingScreen extends StatelessWidget {
       builder: (context, state) {
         if (state is! AuthenticatedState) {
           return Scaffold(
-            appBar: AppBar(
-              title: const Text(POST_APP_BAR_TITLE),
-            ),
+            appBar: AppBar(title: const Text(POST_APP_BAR_TITLE)),
             body: const SafeArea(
               child: Center(
                 child: SingleChildScrollView(
@@ -38,11 +36,44 @@ class PostListingScreen extends StatelessWidget {
         }
 
         final authUser = state.user;
+        final canPublish =
+            authUser.role == AUTH_ROLE_OWNER ||
+            authUser.role == AUTH_ROLE_LANDLORD;
+        if (!canPublish) {
+          return Scaffold(
+            appBar: AppBar(title: const Text(POST_APP_BAR_TITLE)),
+            body: const SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.lock_outline_rounded, size: 48.0),
+                      SizedBox(height: 16.0),
+                      Text(
+                        POST_OWNER_ONLY_TITLE,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 18.0,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 8.0),
+                      Text(
+                        POST_OWNER_ONLY_SUBTITLE,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
 
         return Scaffold(
-          appBar: AppBar(
-            title: const Text(POST_APP_BAR_TITLE),
-          ),
+          appBar: AppBar(title: const Text(POST_APP_BAR_TITLE)),
           body: SafeArea(
             child: PostListingForm(
               onListingSubmitted: (newListing) {
@@ -61,7 +92,8 @@ class PostListingScreen extends StatelessWidget {
                   imageUrls: newListing.imageUrls,
                   rating: newListing.rating,
                   reviewCount: newListing.reviewCount,
-                  ownerName: (authUser.name != null && authUser.name!.isNotEmpty)
+                  ownerName:
+                      (authUser.name != null && authUser.name!.isNotEmpty)
                       ? authUser.name!
                       : newListing.ownerName,
                   availableFrom: newListing.availableFrom,
@@ -71,7 +103,9 @@ class PostListingScreen extends StatelessWidget {
                   ownerAvatarUrl: authUser.profilURL,
                 );
 
-                context.read<ListingsBloc>().add(AddListingEvent(listingWithOwner));
+                context.read<ListingsBloc>().add(
+                  AddListingEvent(listingWithOwner),
+                );
 
                 SnackBarMessage.showSuccessSnackBar(
                   context: context,
