@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:validators/validators.dart';
 
 import '../../../../core/strings/failures.dart';
 import '../../../../core/strings/messages.dart';
+import '../../../../core/utils/image_encoding_helper.dart';
+import '../../../../core/utils/snack_bar_message.dart';
 import '../../domain/entities/user_entity.dart';
 import '../blocs/register/register_bloc.dart';
 import 'auth_btn.dart';
@@ -23,6 +26,8 @@ class _RegisterFormState extends State<RegisterForm> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   String _selectedRole = AUTH_ROLE_TENANT;
+  String? _avatarDataUri;
+  bool _showAvatarRequiredError = false;
   bool _obscurePassword = true;
 
   @override
@@ -35,21 +40,111 @@ class _RegisterFormState extends State<RegisterForm> {
   }
 
   void _submit() {
-    if (_formKey.currentState!.validate()) {
-      context.read<RegisterBloc>().add(
-            RegisterUserEvent(
-              UserEntity(
-                name: _nameController.text.trim(),
-                email: _emailController.text.trim(),
-                password: _passwordController.text.trim(),
-                phone: _phoneController.text.trim().isNotEmpty
-                    ? _phoneController.text.trim()
-                    : null,
-                role: _selectedRole,
-              ),
-            ),
-          );
+    final isFormValid = _formKey.currentState!.validate();
+    final avatarDataUri = _avatarDataUri;
+    setState(() {
+      _showAvatarRequiredError = avatarDataUri == null;
+    });
+
+    if (!isFormValid || avatarDataUri == null) return;
+
+    context.read<RegisterBloc>().add(
+      RegisterUserEvent(
+        UserEntity(
+          name: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text.trim(),
+          phone: _phoneController.text.trim().isNotEmpty
+              ? _phoneController.text.trim()
+              : null,
+          role: _selectedRole,
+          profilURL: avatarDataUri,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickAvatar(ImageSource source) async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 320,
+        maxHeight: 320,
+        imageQuality: 70,
+      );
+      if (picked == null || !mounted) return;
+
+      final avatarDataUri = await ImageEncodingHelper.xFileToDataUri(picked);
+      if (!mounted) return;
+
+      if (avatarDataUri == null) {
+        SnackBarMessage.showErrorSnackBar(
+          context: context,
+          message: AUTH_AVATAR_INVALID_MESSAGE,
+        );
+        return;
+      }
+
+      setState(() {
+        _avatarDataUri = avatarDataUri;
+        _showAvatarRequiredError = false;
+      });
+    } catch (_) {
+      if (mounted) {
+        SnackBarMessage.showErrorSnackBar(
+          context: context,
+          message: AUTH_AVATAR_PICK_FAILURE_MESSAGE,
+        );
+      }
     }
+  }
+
+  void _showAvatarPickerSheet() {
+    final theme = Theme.of(context);
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 20.0,
+              horizontal: 16.0,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  PROFILE_AVATAR_SHEET_TITLE,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12.0),
+                ListTile(
+                  leading: const Icon(Icons.camera_alt_rounded),
+                  title: const Text(PROFILE_AVATAR_TAKE_PHOTO),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _pickAvatar(ImageSource.camera);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.photo_library_rounded),
+                  title: const Text(PROFILE_AVATAR_CHOOSE_GALLERY),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _pickAvatar(ImageSource.gallery);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -61,6 +156,53 @@ class _RegisterFormState extends State<RegisterForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Text(
+            AUTH_AVATAR_LABEL,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 12.0),
+          Center(
+            child: Column(
+              children: [
+                CircleAvatar(
+                  radius: 44.0,
+                  backgroundColor: theme.colorScheme.primaryContainer,
+                  backgroundImage: ImageEncodingHelper.getAvatarImageProvider(
+                    _avatarDataUri,
+                  ),
+                  child: _avatarDataUri == null
+                      ? Icon(
+                          Icons.person_rounded,
+                          size: 44.0,
+                          color: theme.colorScheme.primary,
+                        )
+                      : null,
+                ),
+                const SizedBox(height: 8.0),
+                TextButton.icon(
+                  onPressed: _showAvatarPickerSheet,
+                  icon: const Icon(Icons.add_a_photo_outlined),
+                  label: Text(
+                    _avatarDataUri == null
+                        ? AUTH_AVATAR_ADD
+                        : AUTH_AVATAR_CHANGE,
+                  ),
+                ),
+                if (_showAvatarRequiredError)
+                  Text(
+                    AUTH_AVATAR_REQUIRED_MESSAGE,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16.0),
+
           // Full Name
           TextFormField(
             controller: _nameController,
