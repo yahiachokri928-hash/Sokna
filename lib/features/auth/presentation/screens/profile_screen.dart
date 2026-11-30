@@ -61,8 +61,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final theme = Theme.of(context);
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController(text: currentUser.name ?? '');
-    final phoneController = TextEditingController(text: currentUser.phone ?? '');
-    String selectedRole = currentUser.role.isNotEmpty ? currentUser.role : AUTH_ROLE_TENANT;
+    final phoneController = TextEditingController(
+      text: currentUser.phone ?? '',
+    );
+    String selectedRole = currentUser.role.isNotEmpty
+        ? currentUser.role
+        : AUTH_ROLE_TENANT;
 
     showModalBottomSheet(
       context: context,
@@ -192,8 +196,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   );
 
                                   context.read<AuthBloc>().add(
-                                        UpdateUserProfileEvent(updatedUser),
-                                      );
+                                    UpdateUserProfileEvent(updatedUser),
+                                  );
 
                                   Navigator.pop(modalContext);
 
@@ -257,7 +261,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16.0),
+            padding: const EdgeInsets.symmetric(
+              vertical: 20.0,
+              horizontal: 16.0,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -280,7 +287,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ListTile(
                   leading: CircleAvatar(
                     backgroundColor: theme.colorScheme.primaryContainer,
-                    child: Icon(Icons.camera_alt_rounded, color: theme.colorScheme.primary),
+                    child: Icon(
+                      Icons.camera_alt_rounded,
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                   title: const Text(PROFILE_AVATAR_TAKE_PHOTO),
                   onTap: () {
@@ -291,7 +301,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ListTile(
                   leading: CircleAvatar(
                     backgroundColor: theme.colorScheme.primaryContainer,
-                    child: Icon(Icons.photo_library_rounded, color: theme.colorScheme.primary),
+                    child: Icon(
+                      Icons.photo_library_rounded,
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                   title: const Text(PROFILE_AVATAR_CHOOSE_GALLERY),
                   onTap: () {
@@ -312,9 +325,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(AUTH_PROFILE_TITLE),
-      ),
+      appBar: AppBar(title: const Text(AUTH_PROFILE_TITLE)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: BlocBuilder<AuthBloc, AuthState>(
@@ -364,7 +375,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Container(
                   padding: const EdgeInsets.all(14.0),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                    color: theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.35,
+                    ),
                     borderRadius: BorderRadius.circular(12.0),
                   ),
                   child: Column(
@@ -440,11 +453,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildAuthenticatedProfile(BuildContext context, ThemeData theme, UserEntity user) {
-    final userName = (user.name != null && user.name!.isNotEmpty) ? user.name! : 'Utilisateur';
-    final userEmail = (user.email != null && user.email!.isNotEmpty) ? user.email! : '';
+  Widget _buildAuthenticatedProfile(
+    BuildContext context,
+    ThemeData theme,
+    UserEntity user,
+  ) {
+    final userName = (user.name != null && user.name!.isNotEmpty)
+        ? user.name!
+        : 'Utilisateur';
+    final userEmail = (user.email != null && user.email!.isNotEmpty)
+        ? user.email!
+        : '';
     final userRole = user.role.isNotEmpty ? user.role : AUTH_ROLE_TENANT;
-    final userPhone = (user.phone != null && user.phone!.isNotEmpty) ? user.phone! : AUTH_NO_PHONE;
+    final userPhone = (user.phone != null && user.phone!.isNotEmpty)
+        ? user.phone!
+        : AUTH_NO_PHONE;
     final avatarImageProvider = ImageEncodingHelper.getAvatarImageProvider(
       user.profilURL,
     );
@@ -475,7 +498,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           : null,
                       child: (user.profilURL == null || user.profilURL!.isEmpty)
                           ? Text(
-                              userName.isNotEmpty ? userName.substring(0, 1).toUpperCase() : 'U',
+                              userName.isNotEmpty
+                                  ? userName.substring(0, 1).toUpperCase()
+                                  : 'U',
                               style: TextStyle(
                                 fontSize: 32.0,
                                 fontWeight: FontWeight.bold,
@@ -538,7 +563,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       visualDensity: VisualDensity.compact,
                     ),
                     Chip(
-                      avatar: const Icon(Icons.calendar_today_rounded, size: 16.0),
+                      avatar: const Icon(
+                        Icons.calendar_today_rounded,
+                        size: 16.0,
+                      ),
                       label: Text(membershipText),
                       visualDensity: VisualDensity.compact,
                     ),
@@ -583,9 +611,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 16.0),
 
         // My Published Listings Card
-        _buildMyListingsCard(context, theme, user.uid),
-
-        const SizedBox(height: 12.0),
+        if (userRole == AUTH_ROLE_OWNER || userRole == AUTH_ROLE_LANDLORD) ...[
+          _buildMyListingsCard(context, theme, user.uid),
+          const SizedBox(height: 12.0),
+        ],
 
         // Saved Listings Card
         _buildSavedListingsCard(context, theme),
@@ -603,13 +632,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildMyListingsCard(BuildContext context, ThemeData theme, String? uid) {
+  Widget _buildMyListingsCard(
+    BuildContext context,
+    ThemeData theme,
+    String? uid,
+  ) {
     if (uid == null) return const SizedBox.shrink();
 
     return BlocBuilder<ListingsBloc, ListingsState>(
       builder: (context, listingsState) {
         final myListings = listingsState is ListingsLoaded
-            ? listingsState.allListings.where((item) => item.ownerId == uid).toList()
+            ? listingsState.allListings
+                  .where((item) => item.ownerId == uid)
+                  .toList()
             : <ListingEntity>[];
 
         return Card(
@@ -668,7 +703,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: myListings.length,
-                    separatorBuilder: (context, index) => const Divider(height: 16.0),
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 16.0),
                     itemBuilder: (context, index) {
                       final item = myListings[index];
                       return ListTile(
@@ -680,12 +716,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             width: 56.0,
                             height: 56.0,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(
-                              width: 56.0,
-                              height: 56.0,
-                              color: theme.colorScheme.surfaceContainerHighest,
-                              child: const Icon(Icons.image_not_supported_rounded),
-                            ),
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(
+                                  width: 56.0,
+                                  height: 56.0,
+                                  color:
+                                      theme.colorScheme.surfaceContainerHighest,
+                                  child: const Icon(
+                                    Icons.image_not_supported_rounded,
+                                  ),
+                                ),
                           ),
                         ),
                         title: Text(
@@ -705,10 +745,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           tooltip: LISTING_DELETE_BUTTON,
                           onPressed: () => _confirmDeleteListing(context, item),
                         ),
-                        onTap: () => context.push(
-                          AppRoutes.listingDetail,
-                          extra: item,
-                        ),
+                        onTap: () =>
+                            context.push(AppRoutes.listingDetail, extra: item),
                       );
                     },
                   ),
@@ -723,9 +761,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildSavedListingsCard(BuildContext context, ThemeData theme) {
     return Card(
       elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
       child: BlocBuilder<SavedListingsBloc, SavedListingsState>(
         builder: (context, state) {
           final count = state is SavedListingsLoaded ? state.count : 0;
@@ -754,9 +790,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildThemeCard(ThemeData theme) {
     return Card(
       elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
       child: BlocBuilder<SwitchthemeBloc, SwitchthemeState>(
         builder: (context, state) {
           final isDark = state.themeMode == ThemeMode.dark;
@@ -787,9 +821,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildAcademicCard(ThemeData theme) {
     return Card(
       elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Row(

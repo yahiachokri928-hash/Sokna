@@ -18,10 +18,12 @@ const String HOME_GUEST_GREETING = "Bienvenue sur Sokna 👋";
 const String HOME_USER_GREETING_PREFIX = "Bonjour, ";
 const String HOME_USER_GREETING = "Bonjour, Yahia 👋";
 const String HOME_GREETING_TITLE = "Trouvez votre futur logement";
-const String HOME_GREETING_SUBTITLE = "Des centaines d'annonces vérifiées en Tunisie";
+const String HOME_GREETING_SUBTITLE =
+    "Des centaines d'annonces vérifiées en Tunisie";
 const String HOME_SECTION_CATEGORIES = "Types de biens";
 const String HOME_SECTION_RECOMMENDED = "Annonces récentes";
-const String HOME_SEARCH_PLACEHOLDER = "Rechercher par ville (Tunis, Marsa, Sousse...)";
+const String HOME_SEARCH_PLACEHOLDER =
+    "Rechercher par ville (Tunis, Marsa, Sousse...)";
 
 // Categories
 const String CATEGORY_ALL = "Tous";
@@ -64,12 +66,16 @@ const String DETAIL_TOTAL_INITIAL = "Total initial requis";
 const String DETAIL_CONTACT_BUTTON = "Contacter le propriétaire";
 const String DETAIL_DESCRIPTION_SECTION = "Description du bien";
 const String DETAIL_DIALOG_CONTACT_TITLE = "Contacter le bailleur";
-const String DETAIL_DIALOG_CONTACT_MESSAGE = "Voulez-vous contacter le propriétaire pour ce bien ?";
+const String DETAIL_DIALOG_CONTACT_MESSAGE =
+    "Voulez-vous contacter le propriétaire pour ce bien ?";
 const String DETAIL_DIALOG_CALL = "Appeler";
 const String DETAIL_DIALOG_SMS = "Envoyer un SMS";
 
 // Post listing screen & form
 const String POST_APP_BAR_TITLE = "Déposer une annonce";
+const String POST_OWNER_ONLY_TITLE = "Publication réservée aux propriétaires";
+const String POST_OWNER_ONLY_SUBTITLE =
+    "Passez votre profil en mode Propriétaire ou Bailleur pour publier une annonce.";
 const String POST_FIELD_TITLE = "Titre de l'annonce";
 const String POST_FIELD_CITY = "Gouvernorat / Ville";
 const String POST_FIELD_ADDRESS = "Adresse complète";
@@ -94,28 +100,38 @@ const String POST_SWITCH_FURNISHED = "Logement meublé";
 const String POST_SWITCH_PARKING = "Place de parking incluse";
 const String POST_SUBMIT_BUTTON = "Publier l'annonce";
 const String POST_SUCCESS_MESSAGE = "Votre annonce a été publiée avec succès !";
-const String POST_LOGIN_REQUIRED_MESSAGE = "Veuillez vous connecter pour publier une annonce.";
+const String POST_LOGIN_REQUIRED_MESSAGE =
+    "Veuillez vous connecter pour publier une annonce.";
 const String LISTING_DELETE_CONFIRM_TITLE = "Supprimer l'annonce";
-const String LISTING_DELETE_CONFIRM_MESSAGE = "Êtes-vous sûr de vouloir supprimer cette annonce définitivement ?";
+const String LISTING_DELETE_CONFIRM_MESSAGE =
+    "Êtes-vous sûr de vouloir supprimer cette annonce définitivement ?";
 const String LISTING_DELETE_SUCCESS = "L'annonce a été supprimée avec succès !";
 const String LISTING_DELETE_BUTTON = "Supprimer";
 const String PROFILE_MY_LISTINGS_TITLE = "Mes annonces publiées";
-const String PROFILE_NO_LISTINGS = "Vous n'avez publié aucune annonce pour le moment.";
+const String PROFILE_NO_LISTINGS =
+    "Vous n'avez publié aucune annonce pour le moment.";
 const String PROFILE_PUBLISH_FIRST_LISTING = "Publier ma première annonce";
 
 // Form validation messages (RG-01, RG-02, RG-05)
 const String VALIDATION_REQUIRED = "Ce champ est obligatoire";
-const String VALIDATION_TITLE_MIN_LENGTH = "Le titre doit comporter au moins 5 caractères";
-const String VALIDATION_PRICE_POSITIVE = "Le loyer doit être un entier strictement positif (> 0)";
-const String VALIDATION_SURFACE_POSITIVE = "La surface doit être supérieure à 0 m²";
-const String VALIDATION_INVALID_EMAIL = "Veuillez saisir une adresse e-mail valide";
-const String VALIDATION_PASSWORD_MIN_LENGTH = "Le mot de passe doit comporter au moins 6 caractères";
-const String VALIDATION_DATE_REQUIRED = "Veuillez sélectionner une date de disponibilité";
+const String VALIDATION_TITLE_MIN_LENGTH =
+    "Le titre doit comporter au moins 5 caractères";
+const String VALIDATION_PRICE_POSITIVE =
+    "Le loyer doit être un entier strictement positif (> 0)";
+const String VALIDATION_SURFACE_POSITIVE =
+    "La surface doit être supérieure à 0 m²";
+const String VALIDATION_INVALID_EMAIL =
+    "Veuillez saisir une adresse e-mail valide";
+const String VALIDATION_PASSWORD_MIN_LENGTH =
+    "Le mot de passe doit comporter au moins 6 caractères";
+const String VALIDATION_DATE_REQUIRED =
+    "Veuillez sélectionner une date de disponibilité";
 
 // Saved / Favorites screen
 const String SAVED_APP_BAR_TITLE = "Mes favoris";
 const String SAVED_EMPTY_TITLE = "Aucun favori enregistré";
-const String SAVED_EMPTY_SUBTITLE = "Cliquez sur l'icône cœur pour sauvegarder vos logements préférés.";
+const String SAVED_EMPTY_SUBTITLE =
+    "Cliquez sur l'icône cœur pour sauvegarder vos logements préférés.";
 const String SNACKBAR_FAVORITE_ADDED = "Logement ajouté à vos favoris";
 const String SNACKBAR_FAVORITE_REMOVED = "Logement retiré de vos favoris";
 const String LOGIN_REQUIRED_FAVORITES_MESSAGE =
@@ -161,8 +177,7 @@ const String PROFILE_AVATAR_TAKE_PHOTO = "Prendre une photo";
 const String PROFILE_AVATAR_CHOOSE_GALLERY = "Choisir depuis la galerie";
 const String PROFILE_AVATAR_UPDATE_SUCCESS =
     "Photo de profil mise à jour avec succès !";
-const String PROFILE_AVATAR_UPDATING =
-    "Mise à jour de la photo de profil...";
+const String PROFILE_AVATAR_UPDATING = "Mise à jour de la photo de profil...";
 const String AUTH_FIELD_PHONE_HINT = "+216 XX XXX XXX";
 const String AUTH_NO_PHONE = "Non renseigné";
 const String AUTH_MEMBER_SINCE = "Membre depuis";
@@ -179,7 +194,8 @@ const String ACTION_LOGIN = "Se connecter";
 
 // Guest gates & prompts (Phase G2)
 const String AUTH_CREATE_ACCOUNT_BUTTON = "Créer un compte";
-const String FAVORITES_GUEST_SNACKBAR_MESSAGE = "Connectez-vous pour enregistrer vos favoris";
+const String FAVORITES_GUEST_SNACKBAR_MESSAGE =
+    "Connectez-vous pour enregistrer vos favoris";
 const String GUEST_SAVED_TITLE = "Retrouvez vos favoris partout";
 const String GUEST_SAVED_SUBTITLE =
     "Connectez-vous à votre compte Sokna pour sauvegarder vos logements préférés et les synchroniser sur tous vos appareils.";
@@ -192,20 +208,27 @@ const String GUEST_REVIEW_SUBTITLE =
 
 // Reviews section (Phase C2)
 const String DETAIL_REVIEWS_TITLE = "Avis des locataires";
-const String DETAIL_NO_REVIEWS = "Aucun avis pour le moment. Soyez le premier à donner votre avis !";
+const String DETAIL_NO_REVIEWS =
+    "Aucun avis pour le moment. Soyez le premier à donner votre avis !";
 const String DETAIL_ADD_REVIEW_TITLE = "Laisser un avis";
 const String DETAIL_REVIEW_RATING_LABEL = "Votre note";
 const String DETAIL_REVIEW_COMMENT_LABEL = "Votre commentaire";
-const String DETAIL_REVIEW_COMMENT_HINT = "Partagez votre expérience sur ce logement...";
+const String DETAIL_REVIEW_COMMENT_HINT =
+    "Partagez votre expérience sur ce logement...";
 const String DETAIL_REVIEW_SUBMIT_BUTTON = "Publier mon avis";
 const String DETAIL_REVIEW_SUCCESS = "Votre avis a été publié avec succès !";
-const String DETAIL_REVIEW_LOGIN_PROMPT = "Veuillez vous connecter pour laisser un avis.";
-const String DETAIL_REVIEW_EMPTY_COMMENT = "Veuillez saisir un commentaire pour votre avis.";
+const String DETAIL_REVIEW_LOGIN_PROMPT =
+    "Veuillez vous connecter pour laisser un avis.";
+const String DETAIL_REVIEW_EMPTY_COMMENT =
+    "Veuillez saisir un commentaire pour votre avis.";
 
 // Guest Profile Screen (Phase G3)
 const String PROFILE_GUEST_TITLE = "Mode Invité";
 const String PROFILE_GUEST_SUBTITLE =
     "Vous consultez les annonces publiques en direct. Connectez-vous pour débloquer toutes les fonctionnalités.";
-const String PROFILE_GUEST_FEATURE_FAVORITES = "Sauvegarder vos favoris sur le cloud";
-const String PROFILE_GUEST_FEATURE_POST = "Publier et gérer vos annonces de location";
-const String PROFILE_GUEST_FEATURE_REVIEWS = "Laisser des avis et noter les logements";
+const String PROFILE_GUEST_FEATURE_FAVORITES =
+    "Sauvegarder vos favoris sur le cloud";
+const String PROFILE_GUEST_FEATURE_POST =
+    "Publier et gérer vos annonces de location";
+const String PROFILE_GUEST_FEATURE_REVIEWS =
+    "Laisser des avis et noter les logements";
