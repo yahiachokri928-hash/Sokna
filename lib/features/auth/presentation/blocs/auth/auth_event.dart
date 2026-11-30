@@ -29,3 +29,21 @@ class AuthUserChangedEvent extends AuthEvent {
   @override
   List<Object?> get props => [user];
 }
+
+class UpdateUserProfileEvent extends AuthEvent {
+  final UserEntity updatedUser;
+
+  const UpdateUserProfileEvent(this.updatedUser);
+
+  @override
+  List<Object?> get props => [updatedUser];
+}
+
+class UpdateUserAvatarEvent extends AuthEvent {
+  final File imageFile;
+
+  const UpdateUserAvatarEvent(this.imageFile);
+
+  @override
+  List<Object?> get props => [imageFile];
+}

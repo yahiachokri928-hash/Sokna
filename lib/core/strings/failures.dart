@@ -35,5 +35,23 @@ const String AUTH_INVALID_EMAIL_MESSAGE =
 const String AUTH_NETWORK_REQUEST_FAILED_MESSAGE =
     "Connexion impossible aux serveurs d'authentification. Vérifiez votre réseau.";
 
+const String PROFILE_UPDATE_FAILURE_MESSAGE =
+    "Impossible de mettre à jour le profil. Veuillez vérifier vos informations.";
+
+const String LISTING_DELETE_FAILURE_MESSAGE =
+    "Impossible de supprimer l'annonce. Veuillez réessayer.";
+
+const String AUTH_REQUIRED_FAILURE_MESSAGE =
+    "Authentification requise pour effectuer cette action.";
+
+const String LOGIN_REQUIRED_FAVORITES_MESSAGE =
+    "Veuillez vous connecter pour enregistrer des favoris.";
+
+const String REVIEW_SUBMISSION_FAILURE_MESSAGE =
+    "Impossible de publier votre avis. Veuillez réessayer.";
+
+const String SEED_FAILURE_MESSAGE =
+    "Impossible de peupler la base de données Cloud. Vérifiez votre connexion.";
+
 const String UNEXPECTED_FAILURE_MESSAGE =
     "Une erreur inattendue est survenue. Veuillez réessayer ultérieurement.";

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/strings/messages.dart';
+import '../../../../core/widgets/guest_auth_prompt.dart';
+import '../../../../core/widgets/smart_network_image.dart';
+import '../../../auth/presentation/blocs/auth/auth_bloc.dart';
 import '../../domain/entities/listing_entity.dart';
 import 'amenity_badge.dart';
 
@@ -17,6 +21,22 @@ class ListingCard extends StatelessWidget {
     this.isFavorite = false,
     this.onFavoriteToggle,
   });
+
+  void _onFavoritePressed(BuildContext context) {
+    AuthBloc? authBloc;
+    try {
+      authBloc = context.read<AuthBloc>();
+    } catch (_) {
+      authBloc = null;
+    }
+
+    if (authBloc != null && authBloc.state is! AuthenticatedState) {
+      showGuestAuthSnackBar(context, FAVORITES_GUEST_SNACKBAR_MESSAGE);
+      return;
+    }
+
+    onFavoriteToggle?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,37 +59,11 @@ class ListingCard extends StatelessWidget {
                 SizedBox(
                   height: 180.0,
                   width: double.infinity,
-                  child: Image.network(
-                    listing.imagePath,
+                  child: SmartNetworkImage(
+                    imageUrl: listing.effectiveImageUrls.isNotEmpty
+                        ? listing.effectiveImageUrls.first
+                        : listing.imagePath,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: theme.colorScheme.primaryContainer,
-                        child: Center(
-                          child: Icon(
-                            Icons.home_work_rounded,
-                            size: 48.0,
-                            color: theme.colorScheme.primary,
-                          ),
-                        ),
-                      );
-                    },
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Container(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.0,
-                            color: theme.colorScheme.primary,
-                            value: loadingProgress.expectedTotalBytes != null
-                                ? loadingProgress.cumulativeBytesLoaded /
-                                    loadingProgress.expectedTotalBytes!
-                                : null,
-                          ),
-                        ),
-                      );
-                    },
                   ),
                 ),
                 // Verified Badge (top-left)
@@ -134,7 +128,7 @@ class ListingCard extends StatelessWidget {
                           size: 20.0,
                         ),
                       ),
-                      onPressed: onFavoriteToggle,
+                      onPressed: () => _onFavoritePressed(context),
                     ),
                   ),
                 ),
